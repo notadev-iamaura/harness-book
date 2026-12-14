@@ -461,20 +461,21 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5}
   .book .info::after{content:"읽기 →";align-self:flex-start;margin-top:2px;font:600 12px/1 var(--font-ui);color:var(--bc)}
 }
 </style>
+<link rel="stylesheet" href="shelf.css?v=1">
 </head>
 <body>
 <div class="shelf" id="shelf">
   <div class="shelf-inner">
     <header class="shelf-head">
       <p class="shelf-kicker">IT · AI 프로덕트를 처음 만드는 사람을 위한 책장</p>
-      <h1>그림책으로 살펴보는 시스템 및 AI에 대한 이해</h1>
-      <p class="shelf-sub">여섯 권 모두 1부는 그림책, 2부는 조금 더 심화버전의 도식화 문서입니다.</p>
+      <h1>AI 개발 책장</h1>
+      <p class="shelf-sub">책을 꺼내 그림책으로 시작하고, 도식과 함께 원리를 살펴보세요.</p>
     </header>
     <div class="case">
       <div class="shelf-books" id="shelfBooks"></div>
     </div>
     <section class="case special-case" aria-label="별편 책장">
-      <a class="special-volume" href="./memory/">
+      <div class="special-bay"><a class="special-volume" href="./memory/">
         <svg viewBox="0 0 140 120" aria-hidden="true" fill="none">
           <path fill="#ffda80" d="M85 8a26 26 0 1 0 30 34A29 29 0 0 1 85 8Z"/>
           <path stroke="#ffda80" stroke-width="3" d="M38 15v16m-8-8h16m73-8v10m-5-5h10M17 39v10m-5-5h10"/>
@@ -486,7 +487,7 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5}
           <h2>LLM Wiki / Dreaming</h2>
           <p>AI는 어제의 실수를 어떻게 기억하고 고칠까요?</p></div>
         <span>별편 읽기 →</span>
-      </a>
+      </a></div>
     </section>
     <footer class="shelf-foot"><h2>참고자료</h2>
       <ul><li><a href="https://github.com/walkinglabs/learn-harness-engineering" target="_blank" rel="noopener">Learn Harness Engineering</a> (walkinglabs, MIT)</li><li><a href="https://textbook-web-production.up.railway.app/" target="_blank" rel="noopener">아빠도, 엄마도 AI</a></li><li><a href="https://github.com/jedikim/cs-foundations" target="_blank" rel="noopener">개발의 기초</a> (Jedi Kim, CC0)</li></ul>
@@ -6913,10 +6914,43 @@ document.getElementById('shelfBooks').innerHTML = SHELF.map(function(b){
       (saved > 0 ? '<button class="ghost" type="button" data-book="' + b.key + '" data-first="1">처음부터</button>' : '') + '</div>' +
     '</div></article>';
 }).join('');
+document.querySelectorAll('#shelfBooks .book').forEach(function(el,i){
+  if([2,3,4].includes(i))el.insertAdjacentHTML('beforebegin','<div aria-hidden="true" class="ledge '+(i===3?'three':'two')+'"></div>');
+});
+let busy=false;
+function launch(el,enter){
+  if(busy)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate)return enter();
+  busy=true;
+  const rect=el.getBoundingClientRect(),stage=document.createElement('div');
+  stage.className='departure';
+  stage.setAttribute('aria-hidden','true');
+  stage.innerHTML='<div class="volume"><div class="flyleaf"></div></div>';
+  const v=stage.firstChild,cover=el.cloneNode(true);
+  v.style.width=rect.width+'px';v.style.height=rect.height+'px';
+  v.firstChild.textContent=el.querySelector('h2').textContent;
+  cover.classList.add('front');cover.inert=true;
+  v.appendChild(cover);document.body.appendChild(stage);
+  const x=rect.left+rect.width/2-innerWidth/2,y=rect.top+rect.height/2-innerHeight/2;
+  const scale=Math.min(1.65,innerWidth*.88/rect.width,innerHeight*.78/rect.height);
+  el.style.visibility='hidden';
+  stage.animate([{opacity:0},{opacity:1}],{duration:210});
+  v.animate([{transform:'translate('+x+'px,'+y+'px) scale(1)'},{transform:'rotateY(-12deg) scale('+scale+')',offset:.4},{transform:'rotateY(0deg) scale('+scale+')',offset:.78},{transform:'scale('+scale*1.1+')'}],{duration:1050,easing:'ease-in-out',fill:'forwards'});
+  cover.animate([{transform:'rotateY(0)'},{transform:'rotateY(-158deg)'}],{delay:440,duration:590,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(function(){
+    el.style.visibility='';busy=false;enter();
+    stage.animate([{opacity:1},{opacity:0}],{duration:190}).finished.then(()=>stage.remove());
+  },1000);
+}
+document.querySelector('.special-volume').addEventListener('click',function(e){
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();launch(this,()=>location.assign(this.href));
+});
 document.addEventListener('click', function(e){
   var t = e.target.closest ? e.target.closest('[data-book],#shelfBtn') : null;
   if (!t) return;
   if (t.id === 'shelfBtn'){ openShelf(); return; }
+  launch(t.closest('.book'),function(){
   var key = t.getAttribute('data-book'), def = getDef(key);
   if (t.getAttribute('data-first')){ try { history.replaceState(null, '', '#' + def.cfg.hash + '-p0'); } catch (e2) {} }
   else {
@@ -6924,6 +6958,7 @@ document.addEventListener('click', function(e){
     try { history.replaceState(null, '', '#' + def.cfg.hash + '-p' + sv); } catch (e4) {}
   }
   openBook(key);
+  });
 });
 var hm = /^#(harness|cs|ai|net|llm|infra)(-p\d+)?$/.exec(location.hash || '');
 if (hm) openBook(hm[1]);
