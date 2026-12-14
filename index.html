@@ -412,7 +412,24 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5}
 .book .actions .solid{padding:9px 14px;font-size:13px}
 .book .actions .ghost{padding:9px 10px;font-size:12px}
 
-.shelf-foot{margin:0;font-size:12px;line-height:1.6;color:var(--ink-soft)}
+.special-case{margin-top:10px}
+.special-volume{display:grid;grid-template-columns:min(15%,140px) 1fr auto;align-items:center;gap:3%;padding:20px 4%;border-radius:5px 12px 10px 4px;background:linear-gradient(90deg,#112d39 1%,#295063 1.4%,#133342 2%,#204759 100%);color:#fff9e9;text-decoration:none;box-shadow:0 3px 10px #34240f40}
+.special-volume svg{width:100%}
+.special-volume strong{font-size:13px;color:#ffda80;word-break:keep-all}
+.special-volume h2{margin:5px 0;font:400 clamp(23px,3vw,36px)/1.2 var(--font-display)}
+.special-volume p{margin:0;font-size:15px;line-height:1.5}
+.special-volume span{background:#ffda80;color:#142f39;padding:10px 18px;border-radius:30px;font-weight:700;font-size:14px}
+.special-volume:hover span,.special-volume:focus-visible span{background:white}
+.shelf-foot h2{font-size:16px;margin:0 0 10px;color:var(--ink)}
+.shelf-foot ul{display:flex;flex-wrap:wrap;gap:8px 28px;list-style:none;margin:0;padding:0}
+.shelf-foot p{margin:10px 0 0}
+@media(max-width:700px){
+.special-volume{grid-template-columns:23% 1fr;gap:12px;padding:18px 12px}
+.special-volume span{grid-column:2;justify-self:start;font-size:13px;padding:6px 12px}
+.special-volume p,.special-volume strong{font-size:12px}
+.shelf-foot ul{flex-direction:column}
+}
+.shelf-foot{margin:30px 0 0;padding:22px 0 16px;border-top:1px solid #89785c55;font-size:13px;line-height:1.6;color:var(--ink-soft)}
 .shelf-foot a{color:var(--ink-soft)}
 #root{height:100%}
 
@@ -456,8 +473,25 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5}
     <div class="case">
       <div class="shelf-books" id="shelfBooks"></div>
     </div>
-    <a href="./memory/" style="color:var(--teal);font-weight:700;line-height:1.6;text-underline-offset:4px">별편 · 쉽게 이해하는 LLM Wiki / Dreaming ↗</a>
-    <p class="shelf-foot">원작: <a href="https://github.com/jedikim/cs-foundations" target="_blank" rel="noopener">개발의 기초</a> (Jedi Kim, CC0) · <a href="https://textbook-web-production.up.railway.app/" target="_blank" rel="noopener">아빠도, 엄마도 AI</a> · <a href="https://github.com/walkinglabs/learn-harness-engineering" target="_blank" rel="noopener">Learn Harness Engineering</a> (walkinglabs, MIT) · 둘째, 셋째, 다섯째 권은 새로 썼어요.</p>
+    <section class="case special-case" aria-label="별편 책장">
+      <a class="special-volume" href="./memory/">
+        <svg viewBox="0 0 140 120" aria-hidden="true" fill="none">
+          <path fill="#ffda80" d="M85 8a26 26 0 1 0 30 34A29 29 0 0 1 85 8Z"/>
+          <path stroke="#ffda80" stroke-width="3" d="M38 15v16m-8-8h16m73-8v10m-5-5h10M17 39v10m-5-5h10"/>
+          <path fill="#80cdbc" d="M7 61h126v49H7z"/>
+          <path fill="#fff1ce" d="M13 53q30-6 57 10 27-16 57-10v48q-30-5-57 10-27-15-57-10Z"/>
+          <path stroke="#977440" stroke-width="2" d="M70 63v47M24 67l34 6m-34 7 34 6m24-13 33-6m-33 19 33-6"/>
+        </svg>
+        <div><strong>별편　·　쉽게 이해하는 AI 에이전트</strong>
+          <h2>LLM Wiki / Dreaming</h2>
+          <p>AI는 어제의 실수를 어떻게 기억하고 고칠까요?</p></div>
+        <span>별편 읽기 →</span>
+      </a>
+    </section>
+    <footer class="shelf-foot"><h2>참고자료</h2>
+      <ul><li><a href="https://github.com/walkinglabs/learn-harness-engineering" target="_blank" rel="noopener">Learn Harness Engineering</a> (walkinglabs, MIT)</li><li><a href="https://textbook-web-production.up.railway.app/" target="_blank" rel="noopener">아빠도, 엄마도 AI</a></li><li><a href="https://github.com/jedikim/cs-foundations" target="_blank" rel="noopener">개발의 기초</a> (Jedi Kim, CC0)</li></ul>
+      <p>둘째, 셋째, 다섯째 권은 이 책장을 위해 새로 썼어요.</p>
+    </footer>
   </div>
 </div>
 <div id="root" hidden></div>
