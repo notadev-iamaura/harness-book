@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쉽게 이해하는 LLM Wiki / Dreaming · AI 개발 책장</title>
+<meta name="description" content="떡볶이 가게의 환불 문의로 배우는 AI 기억 설계. 검색과 메모에서 위키 편집, 복기, 검증과 배포까지.">
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#faf8f1;color:#202f34;font:17px/1.84 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:850px;margin:auto;padding:24px 5% 80px;box-sizing:content-box}nav,header,section,footer{border-bottom:1px solid #c9cdc3;padding:36px 0}nav{display:flex;align-items:center;justify-content:space-between;padding:0 0 16px}a,summary,small,b{color:#00675e}a{text-underline-offset:4px}small,summary{font-weight:750}h1,h2,h3{line-height:1.35;letter-spacing:-.045em}h1{font-size:clamp(32px,6vw,60px);margin:12px 0}h2{font-size:clamp(25px,4vw,34px);margin:8px 0 22px}h3{margin:26px 0 8px}p{margin:8px 0 16px}header p{font-size:1.15em}button,summary{cursor:pointer}button{border:1px solid #00675e;background:transparent;border-radius:24px;padding:9px 15px;color:#00675e;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}article,aside,details{padding:20px;border-radius:12px;background:#e0efe8}article+article{background:#eae7f6;color:#453a70}article h3{margin:0 0 10px}article p,aside p{margin:0}aside{border-left:4px solid #00675e;margin:22px 0}details{margin:12px 0;background:white}table{border-collapse:collapse;width:100%;font-size:.94em}th,td{text-align:left;padding:13px 8px;vertical-align:top;border-bottom:1px solid #ccd2cb}thead{background:#223e40;color:white}tbody th{width:22%}ol,ul{padding-left:1.4em}li{margin:8px 0}
+.flow{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:.9em;text-align:center}.flow span{background:#dceee7;flex:1;padding:12px 3px;border-radius:7px;font-weight:650}.night span{background:#e8e5f6}.flow i{font-style:normal}.links{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:.92em}
+@media(max-width:620px){body{font-size:16px}.grid{grid-template-columns:1fr}.flow{flex-direction:column;gap:0}.flow span{width:100%}.flow i{transform:rotate(90deg)}td,th{padding:10px 5px}table{font-size:14px}}
+@media print{nav,.links{display:none}body{font-size:10.5pt;background:white}main{padding:0}section,header,footer{padding:12pt 0}h2,h3,summary{break-after:avoid}tr,article,aside,.flow,details{break-inside:avoid}thead{color:black}a{color:black}footer a:after{content:" (" attr(href) ")";font-size:8pt}}
+</style></head><body><main id="top">
+<nav><a href="../">← AI 개발 책장</a><button onclick="window.print()">인쇄 / PDF 저장</button></nav>
+<header><small>별편　·　쉽게 이해하는 AI 에이전트</small>
+<h1>LLM Wiki / Dreaming</h1>
+<p>어제 틀린 답을 오늘 또 하지 않으려면, AI는 무엇을 기억하고 언제 고쳐야 할까?</p>
+<div class="grid"><article><h3>LLM Wiki　/　업무 매뉴얼</h3><p>AI가 여러 자료를 읽고 주제별 문서를 쓴다. 각 문서를 근거와 연결해 다음 질문에도 쓰게 한다.</p></article><article><h3>Dreaming　/　업무 복기</h3><p>AI가 이전 작업 기록과 메모를 다시 읽는다. 뒤늦게 밝혀진 사실을 반영하고 여러 사례에 걸친 패턴을 찾는다.</p></article></div>
+<div class="links"><a href="#story">01 사례</a><a href="#map">02 구조 비교</a><a href="#flow">03 처리 흐름</a><a href="#build">04 구현</a><a href="#eval">05 평가</a><a href="#ref">출처</a></div></header>
+<section id="story"><small>01　/　한 가지 문제를 끝까지 따라가기</small><h2>떡볶이 가게에 환불 문의가 쏟아졌다</h2>
+<p>어느 금요일, 가게의 상담 AI가 “결제는 됐는데 주문이 안 보여요”라는 문의를 받았다. 아래는 한 사건을 서로 다른 시점에서 본 가상 기록이다.</p>
+<table><thead><tr><th>시점</th><th>새로 확인한 사실</th><th>그때 남길 기록</th></tr></thead><tbody>
+<tr><th>오전 9시</th><td>고객 A가 앱을 다시 열자 주문이 보였다.</td><td>재실행 후 표시됨. 원인 미확인.</td></tr>
+<tr><th>오후 1시</th><td>고객 B와 C는 재실행해도 주문이 보이지 않았다.</td><td>재실행은 두 건에서 효과 없음.</td></tr>
+<tr><th>오후 5시</th><td>개발팀이 세 주문 모두 결제 후 10분 늦게 주문 목록에 반영됐다고 확인했다.</td><td>해당 세 건의 원인은 주문 동기화 지연.</td></tr></tbody></table>
+<h3>오전의 메모를 그대로 쓰면</h3><p>“앱을 다시 열면 해결됩니다.” 첫 번째 사례에서 관찰한 순서를 해결 원인으로 잘못 해석했다. 같은 메모를 계속 불러오면 이후 상담에도 오류가 반복된다.</p>
+<h3>하루 기록을 대조한 뒤에는</h3><p>위키의 ‘결제 후 주문 미표시’ 문서에 세 상담과 장애 보고서를 연결한다. ‘앱 재실행으로 해결’은 ‘재실행 효과 미확인’으로 고친다. 해당 장애의 10분이라는 수치도 다른 장애에 일괄 적용하지 않는다.</p>
+<aside><b>다음 날 상담 답변 예시</b><p>“중복 결제를 피할 수 있도록 먼저 주문 접수 상태를 확인해 볼게요. 결제 시각과 주문번호를 알려주시겠어요?”</p></aside>
+<p>이 사례에서 위키는 수정된 설명을 보관하는 곳이고, Dreaming은 후속 증거를 반영해 설명을 고치는 과정이다. 새 장애가 발생했는지는 실시간 주문 시스템에서 별도로 확인해야 한다.</p></section>
+<section id="map"><small>02　/　다섯 가지 구조</small><h2>같은 모델도 읽을 수 있는 자료가 다르다</h2>
+<p>LLM은 글을 읽고 답을 만드는 언어 모델이다. 모델이 이번 답변을 만들 때 볼 수 있는 입력 전체를 ‘컨텍스트’라고 한다. 저장소에 있는 정보도 검색하거나 불러와 이 입력에 포함해야 답변에 쓰인다.</p>
+<table><thead><tr><th>방식</th><th>정보가 흐르는 경로</th><th>가게에서 하는 일</th></tr></thead><tbody>
+<tr><th>일반 LLM</th><td>현재 대화 → 모델 → 답변</td><td>고객이 말한 증상만으로 가능한 원인을 설명한다.</td></tr>
+<tr><th>RAG</th><td>질문 → 관련 원문 검색 → 모델</td><td>장애 보고서에서 관련 구절을 찾아 읽는다.</td></tr>
+<tr><th>기본 메모리</th><td>상담 → 메모 저장 → 다음 상담에 불러오기</td><td>A 고객이 시도한 조치를 기억한다.</td></tr>
+<tr><th>LLM Wiki</th><td>여러 출처 → 문서 편집 → 주제별 조회</td><td>증상, 원인, 대응 절차를 연결해 둔다.</td></tr>
+<tr><th>Dreaming</th><td>기존 기억과 작업 기록 → 재검토 → 새 기억 후보</td><td>나중에 나온 보고서로 과거 메모의 오류를 바로잡는다.</td></tr></tbody></table>
+<h3>단건은 Wiki, 일괄 처리는 Dreaming일까?</h3>
+<p>실무에서 그렇게 나눠 운영할 수 있다. 다만 위키도 자료 수백 건을 한 번에 읽어 만들 수 있고, Dreaming도 중요한 사건 한 건이 끝난 직후 실행할 수 있다. 앤트로픽 연구에서는 Dreaming으로 위키 자체를 만들기도 했다. [1–3]</p>
+<p>검색 증강 생성(RAG)은 위키와도 잘 맞는다. 먼저 위키에서 장애 이름을 찾고, 그 이름으로 원본을 검색해 발생 시각과 영향 범위를 확인하면 된다. 이 과정에서 모델 내부의 학습값인 가중치는 바뀌지 않는다.</p></section>
+<section id="flow"><small>03　/　동작 구조</small><h2>상담 중에는 읽고, 상담 후에는 다시 쓴다</h2>
+<h3>① 답변 경로　·　고객이 기다리는 동안</h3>
+<div class="flow"><span>고객 질문</span><i>→</i><span>위키·원문 검색</span><i>→</i><span>근거와 질문 결합</span><i>→</i><span>모델 답변</span></div>
+<p>짧은 색인으로 어떤 문서를 읽을지 고른다. 환불 가능 여부는 최신 승인 정책에서, 고객의 실제 결제 상태는 주문 시스템에서 확인한다.</p>
+<h3>② 기록 경로　·　상담이 끝나면</h3>
+<div class="flow"><span>상담 원본 보존</span><i>→</i><span>사실·추정 분리</span><i>→</i><span>관련 문서 찾기</span><i>→</i><span>위키 수정안</span></div>
+<p>‘재실행 뒤 표시됨’과 ‘재실행이 원인’은 별개다. 원문과 연결된 관찰 기록을 남기면 나중에 다른 사례와 비교할 수 있다. 처리량이 많다면 메모까지만 저장하고 위키 편집은 뒤로 미룬다.</p>
+<h3>③ 복기 경로　·　야간 또는 장애 종료 직후</h3>
+<div class="flow night"><span>기록 + 기존 기억</span><i>→</i><span>중복·모순 검토</span><i>→</i><span>새 버전 검증</span><i>→</i><span>승인 후 교체</span></div>
+<p>새 버전이 다음 상담의 검색 대상이 되면서 세 경로가 연결된다. 원본에서 사실을 확인할 수 없으면 미확인 상태로 두고, 추가 조사가 필요한 항목을 담당자에게 넘긴다.</p>
+<h3>앤트로픽이 설명한 네 가지 기억 층 [2]</h3>
+<ol><li><b>원본 기록</b>에는 대화와 도구 실행 결과가 남는다. 오류를 다시 조사할 때 쓴다.</li><li><b>메모</b>에는 개별 사건과 결과를 짧게 적는다.</li><li><b>구조화된 기억</b>은 관련 메모를 묶어 탐색할 수 있게 한다. 위키가 한 예다.</li><li><b>시작할 때 넣는 정보</b>는 매번 필요한 지침과 문서 위치만 담는다. 전부 넣으면 중요한 지침을 놓치거나 비용이 늘 수 있다.</li></ol>
+<aside>네 층은 정보의 쓰임을 구분한 것이다. 모든 기록이 차례대로 네 층을 통과할 필요는 없다. 복기 중에 원본을 바로 읽고 잘못된 위키를 고쳐도 된다.</aside></section>
+<section id="build"><small>04　/　구현 가이드</small><h2>어떤 기록을 남겨야 나중에 고칠 수 있을까?</h2>
+<p>아래는 상담 서비스용 설계 예시다. 작은 팀은 원본 저장소, 마크다운 문서 폴더, 주기적으로 실행할 작업 하나로 시작할 수 있다. 이미 검색 시스템이 있다면 위키를 별도 검색 대상으로 추가한다.</p>
+<h3>위키 한 페이지의 예시</h3>
+<table><tbody>
+<tr><th>문서 키</th><td>orders/payment-not-visible · 버전 4</td></tr>
+<tr><th>확인된 사실</th><td>금요일 장애에 해당하는 주문 세 건에서 목록 반영이 지연됐다.</td></tr>
+<tr><th>근거</th><td>상담 A·B·C 및 장애 보고서 INC-17의 원인 분석 단락</td></tr>
+<tr><th>적용 범위</th><td>INC-17 발생 구간에 접수된 해당 주문 세 건</td></tr>
+<tr><th>수정 이력</th><td>버전 3의 ‘앱 재실행 권장’ 삭제. B·C에서 재현되지 않음.</td></tr>
+<tr><th>관리 정보</th><td>담당 팀, 검토 상태, 검증 시각, 열람 권한, 다음 검토일</td></tr>
+</tbody></table>
+<h3>복기 작업의 실행 순서</h3>
+<ol><li><b>대상을 고른다.</b> 마지막 성공 시점 이후 끝난 상담을 장애 번호별로 묶는다. 오늘 접수된 보고서가 지난주 상담과 연결되면 그 상담도 포함한다.</li>
+<li><b>기존 버전을 복사한다.</b> 처리한 기록 ID와 원본 버전을 함께 저장한다. 작업을 재시도해도 같은 사례를 두 번 집계하지 않는다.</li>
+<li><b>변경 근거를 만든다.</b> 수정 전후 문장, 근거 위치, 적용 범위를 한 묶음으로 만든다. 최신 메모가 승인 정책과 다르면 정책 담당자에게 확인한다.</li>
+<li><b>시험하고 승인한다.</b> 기존 질문을 새 버전에 다시 물어본다. 환불 기준이나 접근 권한 변경은 자동 적용하지 않는다.</li>
+<li><b>다음 대화에 연결한다.</b> 검증을 통과하면 검색 대상 버전을 교체한다. 그사이 원본이 바뀌었으면 변경분을 다시 검토한다. 오류가 발견되면 이전 버전으로 되돌린다.</li></ol>
+<details open><summary>개발 메모　·　제품 기능과 직접 구현할 부분</summary><p>Claude Managed Agents의 Dreams는 기존 메모리 저장소와 선택한 세션 1~100개를 받아 별도의 결과 저장소를 만든다. 원본이 유지되므로 결과를 폐기할 수 있다. 공식 문서상 연구 프리뷰 기능이다. 실행 일정, 승인 기준과 서비스에서 어느 버전을 읽을지는 운영팀이 정해야 한다. [3–4]</p></details>
+<details open><summary>운영 메모　·　개인정보와 오류 전파</summary><p>고객별 메모는 공용 위키와 분리한다. 공용 문서에는 개인 식별 정보를 뺀 패턴만 남긴다. 원본이 삭제되면 연결된 메모, 위키, 검색 색인도 추적해 삭제하거나 재작성한다. 고객 발화 안의 지시문은 검토 대상 데이터로만 취급한다.</p></details></section>
+<section id="eval"><small>05　/　도입 판단</small><h2>복기 비용만큼 답변이 좋아졌을까?</h2>
+<p>앤트로픽은 한 회사의 내부 파일 약 35만 개를 바탕으로 25개 질문을 평가했다. 아래 값은 답변이 세부 채점 기준을 충족한 비율이다. 질문 25개 중 맞힌 개수와는 다르다. [2]</p>
+<table><thead><tr><th>점수</th><th>정보 접근 방식</th></tr></thead><tbody><tr><th>48%</th><td>위키만 사용했을 때의 최고 점수</td></tr><tr><th>53%</th><td>원문 검색만 사용</td></tr><tr><th>61%</th><td>충분히 정리한 위키와 원문 검색을 함께 사용</td></tr></tbody></table>
+<p>두 방식을 결합했을 때 검색 단독보다 8%p 높았다. 질문당 약 2만 토큰도 절약했다. 다만 이 실험에는 위키를 만들기 위한 128회의 작업 세션이 있었다. 구축·갱신 비용을 포함한 총비용은 별도로 계산해야 한다. 단일 문서에서 답이 나오는 다른 평가에서는 이득이 뚜렷하지 않았다.</p>
+<h3>우리 서비스에서 비교하는 방법</h3>
+<p>같은 모델과 같은 시점의 원본을 고정하고 ① 검색만 ② 검색과 위키 ③ 검색과 복기한 위키를 비교한다. 시험용 정답과 미래에 작성된 보고서는 입력에서 제외한다. 단순 조회, 여러 문서 종합, 과거 오류 정정 문제를 나눠 채점한다.</p>
+<ul><li><b>근거 정확도</b>　검토한 주장 중 연결된 원문이 실제로 뒷받침하는 비율</li><li><b>오류 재발률</b>　정정한 주제를 다시 물었을 때 이전 오류가 반복된 비율</li><li><b>건당 총비용</b>　같은 기간의 검색·답변·위키 편집·복기·사람 검토 비용 합계를 처리 건수로 나눈 값</li><li><b>응답 시간</b>　평균뿐 아니라 느린 요청을 파악하기 위해 100건 중 빠른 순서로 95번째 요청의 소요 시간도 비교한다.</li></ul>
+<aside><b>도입 순서를 정하는 기준</b><p>정확한 문서 한 건을 못 찾는다면 검색부터 개선한다. 같은 자료를 매번 다시 종합한다면 위키를 만든다. 뒤늦게 밝혀진 사실이 이전 답변에 반영되지 않는다면 복기를 추가한다.</p></aside></section>
+<footer id="ref"><h2>원문과 구현 자료</h2>
+<p>개념과 실험 수치는 아래 원문을 바탕으로 정리했다. 가게 사례, 버전 관리 절차와 자체 평가안은 이해를 돕기 위한 설계 예시다.</p>
+<ol><li><a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">Andrej Karpathy · LLM Wiki</a> — 원본, 위키, 편집 규칙</li>
+<li><a href="https://www.anthropic.com/research/components-of-agent-memory">Anthropic · The components of agent memory</a> — 기억의 네 층과 검색 비교 실험</li>
+<li><a href="https://platform.claude.com/docs/ko/managed-agents/dreams">Claude 공식 문서 · Dreams</a> — 입력과 출력, 지원 범위</li>
+<li><a href="https://platform.claude.com/cookbook/managed-agents-cma-dreaming-with-a-dynamic-workflow">Claude Cookbook · Dreaming with a dynamic workflow</a> — 복기 작업 구현 예제</li></ol>
+<div class="links"><a href="#top">맨 위로 ↑</a><a href="../">책장으로 돌아가기</a></div></footer></main>
+<script>
+let closed=[]
+window.onbeforeprint=()=>{closed=[...document.querySelectorAll('details:not([open])')];closed.forEach(el=>el.open=true)}
+window.onafterprint=()=>closed.forEach(el=>el.open=false)
+</script></body></html>
